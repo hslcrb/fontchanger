@@ -1,0 +1,7 @@
+# Independent development journal
+
+Baseline: 8122d58603e174a6255abed034245b8c5b08b86c. This change adds documentation only, with a restricted heading/paragraph Markdown grammar and a dependency-free JSX static renderer. The generated file is a build artifact, never a second editorial source. The palette is adapted from the existing Compose theme. No font binaries are redistributed.
+
+Executed in the JavaScript connector runtime against the exact source and generator function: all languages; deterministic; changed Markdown changes output; missing language rejected; HTML rejected. These five assertions passed, not an Android or TypeScript compiler test. For a local build use Node 22 and TypeScript 5.8.3: from docs/history run node generate.mjs, node generate.mjs --check, tsc --jsx react --jsxFactory h --target es2022 --module commonjs --strict --outDir dist history.generated.tsx runtime.ts render.ts, then node dist/render.js. The generated static page is dist/index.html. No GitHub Actions or deployment.
+
+Limits: source history and device tests remain partial; APK and restore were not executed in the connector runtime. README, manifest, Gradle and restoration UI disagree on capability and success reporting; no production behavior changed. Next: compile and render in an authorized local environment, test real fonts on owned devices, inspect upstream license files, complete every historical patch and visual comparison.
