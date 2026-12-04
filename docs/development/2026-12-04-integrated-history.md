@@ -5,3 +5,23 @@ Baseline: 8122d58603e174a6255abed034245b8c5b08b86c. This change adds documentati
 Executed in the JavaScript connector runtime against the exact source and generator function: all languages; deterministic; changed Markdown changes output; missing language rejected; HTML rejected. These five assertions passed, not an Android or TypeScript compiler test. For a local build use Node 22 and TypeScript 5.8.3: from docs/history run node generate.mjs, node generate.mjs --check, tsc --jsx react --jsxFactory h --target es2022 --module commonjs --strict --outDir dist history.generated.tsx runtime.ts render.ts, then node dist/render.js. The generated static page is dist/index.html. No GitHub Actions or deployment.
 
 Limits: source history and device tests remain partial; APK and restore were not executed in the connector runtime. README, manifest, Gradle and restoration UI disagree on capability and success reporting; no production behavior changed. Next: compile and render in an authorized local environment, test real fonts on owned devices, inspect upstream license files, complete every historical patch and visual comparison.
+
+## Actual independent build and test receipt
+
+Tested a four-file manually reconstructed source mirror of ec200340987bf8293a6c3f7eb0a6ee4754bd0a94 in a local Linux container, not a full Git checkout. Git blob hashes matched all source files and regenerated TSX exactly:
+- generate.mjs c57cf3652cf8762f1b3582cfdbbd4f491de1df3a
+- runtime.ts e1de8d12a8dafbec2c954b51efa96f57f3eecf5c
+- render.ts 2489fd4854aa587e21c0ba571318fb0d0b4d7fc1
+- integrated-history.md 738c6593887712d9e8d3add45dd60cec43d1b2ce
+- history.generated.tsx d760e2f3c5a1fde074564b5903603ce6db6076ff
+
+Node v22.16.0 / tsc 5.8.3. From docs/history:
+- node generate.mjs; node generate.mjs --check; tsc --jsx react --jsxFactory h --target es2022 --module commonjs --strict --outDir dist history.generated.tsx runtime.ts render.ts; node dist/render.js — exit 0.
+- dist/index.html: 8527 bytes; SHA-256 ebd34aa57edd7add088649049cf34a1cab95e7ec66f83d4e5c18227c3b4bc63a.
+- Renderer escaping, external link and tag rejection assertions: 3/3.
+- Appended newline to generated TSX: --check exited 1, Error: stale generated TSX.
+- Edited English Markdown, generated/compiled/rendered; mutation visible in HTML. Removed JA section: generator exit 1, Error: incomplete language. Restored original source, repeated build, identical output SHA-256.
+- Chromium Playwright file:// navigation failed, exit 1: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///tmp/p16-docs/docs/history/dist/index.html. No administrator restriction changed. Separate in-memory HTML fixture via page.set_content: 360/768/1440px, dark/light, six combinations passed DOM count (3 articles/12 sections), horizontal overflow and first two Tab focus targets. This is not real URL navigation, screen-reader, contrast or Android visual certification.
+- Native APK/device/recovery still blocked: no SDK environment, adb or Gradle command. No system modification executed. Local independent build passes within mirror scope only.
+
+The first draft PR is https://github.com/hslcrb/fontchanger/pull/1. The full repository clone, independent clean-toolchain installation, external license texts and exhaustive historical/visual evidence are not verified. This receipt supersedes the earlier NOT_RUN compiler note.
