@@ -1,6 +1,6 @@
-# FontCraft — integrated development history
+# FontCraft · integrated development history
 
-## KO
+## 한국어
 ### 시작과 확장
 2026-09-05 최초 커밋 d199a5b는 Kotlin과 Compose 기반 글꼴 가져오기, 메타데이터 파싱, 미리보기, 패키징, 복구 화면을 구성했다. 0d7fac9는 Gradle wrapper JAR를 추가했으나 현재 APK 빌드 성공을 보증하지 않는다. 965bf47는 위치 타임라인과 GPK 기록, 3642a0a는 OSM 타일과 EXIF, b1cae2e는 SVG 브랜드·백그라운드 사진 검색·오프라인 지도·다중 포맷 내보내기, c4fe4c6는 osmdroid 네이티브 뷰를 도입했다. 6d0075c는 Kotlin 오류 로그를 추가했고 8122d58은 워크플로를 텍스트로 보존했다. da9d61c는 컴파일러 세션 파일을 제거했다.
 ### 글꼴과 권한
@@ -10,7 +10,7 @@ Color.kt와 Theme.kt의 인디고·슬레이트 색상, 다크 기본값을 문�
 ### 검증과 교훈
 원본 Android 동작은 변경하지 않는다. 독립 문서는 단일 Markdown에서 언어별 TSX를 재생성하고 텍스트를 이스케이프한다. 실제 기기·APK·복구·외부 라이선스·전체 역사와 시각 검증이 남아 있으며 과거 릴리스 주장을 현재 시험 결과로 간주하지 않는다.
 
-## EN
+## English
 ### Origin and expansion
 On 2026-09-05, initial commit d199a5b established Kotlin and Compose font import, metadata parsing, preview, packaging and recovery screens. 0d7fac9 added the Gradle wrapper JAR, not proof of a current APK build. 965bf47 introduced location timelines and GPK recording; 3642a0a added OSM tiles and EXIF; b1cae2e added SVG branding, background photo scanning, offline maps and multi-format export; c4fe4c6 introduced the native osmdroid view. 6d0075c added a Kotlin error log and 8122d58 preserved the workflow as text. da9d61c removed a compiler session file.
 ### Fonts and permissions
@@ -20,7 +20,7 @@ The documentation adapts the indigo/slate colors and default dark scheme of Colo
 ### Verification and lessons
 Android behavior is unchanged. The independent documentation regenerates language-specific TSX from one Markdown file and escapes text. Device, APK, recovery, external license, full historical and visual verification remain outstanding; release claims are not current test results.
 
-## JA
+## 日本語
 ### 始まりと拡張
 2026-09-05 の初回コミット d199a5b は Kotlin と Compose によるフォント取り込み、メタデータ解析、プレビュー、パッケージ化、復元画面を構成した。0d7fac9 は Gradle wrapper JAR を追加したが、現在の APK ビルド成功の証明ではない。965bf47 は位置タイムラインと GPK 記録、3642a0a は OSM タイルと EXIF、b1cae2e は SVG ブランド、バックグラウンド写真検索、オフライン地図、多形式出力、c4fe4c6 は osmdroid ネイティブビューを導入した。6d0075c は Kotlin エラーログを追加し、8122d58 はワークフローをテキストとして保存した。da9d61c はコンパイラのセッションファイルを削除した。
 ### フォントと権限

@@ -1,21 +1,60 @@
 import { readFileSync, writeFileSync } from "node:fs";
-function generate(source) {
-  const langs=["KO","EN","JA"], sections={};let lang=null, title=null;
-  for(const line of source.trim().split(/\r?\n/)){
-    if(!line.trim()) continue;
-    if(line.startsWith("# ")&&!lang) continue;
-    if(/^## (KO|EN|JA)$/.test(line)){lang=line.slice(3);if(sections[lang])throw Error("duplicate language");sections[lang]=[];title=null;continue;}
-    if(!lang)throw Error("missing language");
-    if(line.startsWith("### ")){title={heading:line.slice(4),paragraphs:[]};sections[lang].push(title);continue;}
-    if(!title||line.startsWith("#")||/[<>]/.test(line))throw Error("unsupported Markdown");
-    title.paragraphs.push(line);
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const languages = [
+  { code: "ko", label: "한국어" },
+  { code: "en", label: "English" },
+  { code: "ja", label: "日本語" },
+];
+
+export function generate(source) {
+  const sections = new Map();
+  let lang = null, section = null, pageTitle = null;
+  for (const raw of source.trim().split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (/[<>]/.test(line)) throw Error("unsupported Markdown");
+    if (pageTitle === null) {
+      if (!line.startsWith("# ")) throw Error("missing document title");
+      pageTitle = line.slice(2).trim();
+      continue;
+    }
+    if (line.startsWith("## ")) {
+      lang = languages.find(item => item.label === line.slice(3));
+      if (!lang) throw Error("unknown language");
+      if (sections.has(lang.code)) throw Error("duplicate language");
+      sections.set(lang.code, []);
+      section = null;
+      continue;
+    }
+    if (!lang) throw Error("missing language");
+    if (line.startsWith("### ")) {
+      section = { heading: line.slice(4).trim(), paragraphs: [] };
+      sections.get(lang.code).push(section);
+      continue;
+    }
+    if (!section || line.startsWith("#")) throw Error("unsupported Markdown");
+    section.paragraphs.push(line);
   }
-  if(langs.some(l=>!sections[l]||sections[l].length!==4||sections[l].some(s=>!s.paragraphs.length||!s.heading)))throw Error("incomplete language");
-  const q=JSON.stringify;
-  const nodes=langs.map(l=>`  <article lang=${q(l.toLowerCase())} id=${q(l.toLowerCase())}><h2>{${q(l)}}</h2>\n${sections[l].map(s=>`    <section><h3>{${q(s.heading)}}</h3>${s.paragraphs.map(t=>`<p>{${q(t)}}</p>`).join("")}</section>`).join("\n")}\n  </article>`).join("\n");
-  return `// Generated from ../integrated-history.md; do not edit.\nimport { h } from "./runtime.js";\nexport const page = <main><h1>FontCraft — integrated development history</h1><nav aria-label="Languages"><a href="#ko">한국어</a> <a href="#en">English</a> <a href="#ja">日本語</a></nav>\n${nodes}\n</main>;\n`;
+  if (!pageTitle) throw Error("missing document title");
+  // Korean is the reference language; all translations must have the same nonzero section count.
+  const expectedCount = sections.get(languages[0].code)?.length ?? 0;
+  if (!expectedCount || languages.some(({ code }) => {
+    const entries = sections.get(code);
+    return !entries || entries.length !== expectedCount || entries.some(s => !s.paragraphs.length || !s.heading);
+  })) throw Error("incomplete language");
+  const q = JSON.stringify;
+  const nodes = languages.map(({ code, label }) => `  <article lang=${q(code)} id=${q(code)}><h2>{${q(label)}}</h2>\n${sections.get(code).map(s => `    <section><h3>{${q(s.heading)}}</h3>${s.paragraphs.map(t => `<p>{${q(t)}}</p>`).join("")}</section>`).join("\n")}\n  </article>`).join("\n");
+  const links = languages.map(({ code, label }) => `<a href=${q("#" + code)}>{${q(label)}}</a>`).join(" ");
+  return `// Generated from ../integrated-history.md; do not edit.\nimport { h } from "./runtime.js";\nexport const page = <main><h1>{${q(pageTitle)}}</h1><nav aria-label="Languages">${links}</nav>\n${nodes}\n</main>;\n`;
 }
-const src=readFileSync(new URL("../integrated-history.md",import.meta.url),"utf8");
-const out=generate(src);
-const dest=new URL("./history.generated.tsx",import.meta.url);
-if(process.argv.includes("--check")){if(readFileSync(dest,"utf8")!==out)throw Error("stale generated TSX");}else writeFileSync(dest,out);
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const src = readFileSync(new URL("../integrated-history.md", import.meta.url), "utf8");
+  const out = generate(src);
+  const dest = new URL("./history.generated.tsx", import.meta.url);
+  if (process.argv.includes("--check")) {
+    if (readFileSync(dest, "utf8") !== out) throw Error("stale generated TSX");
+  } else writeFileSync(dest, out);
+}
