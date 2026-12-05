@@ -1,0 +1,4 @@
+import {page} from "./history.generated.js";
+declare const require: (id:string)=>{writeFileSync:(path:string,data:string)=>void};
+const css=":root{color-scheme:dark;background:#0f172a;color:#f1f5f9;font:1rem/1.7 system-ui,sans-serif}main{max-width:72ch;margin:auto;padding:1.5rem}article{background:#1e293b;padding:1rem 1.5rem;margin:1rem 0;border-radius:1rem;overflow-wrap:anywhere}h1,h2,h3{line-height:1.25;color:#c7d2fe}a{color:#a5b4fc;margin-right:1rem}a:focus-visible{outline:3px solid #06b6d4;outline-offset:4px}@media(prefers-color-scheme:light){:root{color-scheme:light;background:#f8fafc;color:#0f172a}article{background:#fff}h1,h2,h3,a{color:#4f46e5}}";
+require("node:fs").writeFileSync("dist/index.html",'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FontCraft history</title><style>'+css+'</style></head><body>'+page.html+'</body></html>');
